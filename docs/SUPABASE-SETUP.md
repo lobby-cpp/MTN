@@ -5,7 +5,7 @@
 - Function: `mtn-supplier`
 - Endpoint: `https://xcldgitlntqrczbmqzjp.supabase.co/functions/v1/mtn-supplier`
 - JWT verification: enabled
-- Dashboard origin allowed by CORS: `https://mtn-supplier-dashboard.netlify.app`
+- Dashboard origin allowed by CORS: `https://lobby-cpp.github.io` (GitHub Pages project URL: `https://lobby-cpp.github.io/MTN/`)
 
 ## Supplier authentication
 - Requires a valid Supabase user JWT.
@@ -31,12 +31,18 @@ Values should be the current Fire Cloud app's **Production key** and **Productio
 The dashboard's **Test MTN connection** action calls `GET ?action=oauth-test`. It never submits a data transfer. A failed test now reports MTN's HTTP status and safe provider error code/message, but never returns an access token or credential values.
 
 ## Transfer behavior
-- POST still returns HTTP 409 and does not call MTN's transfer endpoint.
-- The request schema is recorded in `docs/mtn-customer-datatransfer-v3.yaml`.
-- Transfers remain disabled until MTN confirms data units, transfer type/target values, product identifiers, PIN handling, consent/callback security, final transaction states, and supplier commercial-use permission.
+- POST action `transfer` obtains an MTN OAuth token server-side, then calls `POST /customers/{senderMsisdn}` with the supplied request fields.
+- If OAuth fails, the function returns before calling the transfer endpoint and reports `transferSubmitted: false`.
+- POST action `transaction-status` checks `GET /customers/transactionStatus` using the transaction ID query parameter and required `targetSystem` header.
+- An accepted HTTP response is not final success. Check status and confirm the meaning of final states with MTN before recording completion.
+- The request schema is recorded in `docs/mtn-customer-datatransfer-v3.yaml`. The allowed `type`, `targetSystem`, amount units, product identifiers, sender/recipient formatting, and consent/callback lifecycle still require MTN confirmation.
+- Production OAuth currently returns `invalid_client`; consequently, live requests stop at OAuth and are not yet being sent to the transfer endpoint.
 - Never collect a customer's SIM PIN in the dashboard.
 
 ## Frontend
+- GitHub Pages URL: `https://lobby-cpp.github.io/MTN/`
+- GitHub Pages publishes the `dashboard/` directory using `.github/workflows/deploy-pages.yml`.
 - Uses the public Supabase publishable key only.
-- Operator sign-in is through Supabase Auth.
+- Operator sign-in is through Supabase Auth and the Edge Function enforces `profiles.role = 'admin'`.
+- The GitHub repository and static page are public; do not store any secrets in the repo or frontend.
 - MTN credentials remain server-side in Supabase Function Secrets.

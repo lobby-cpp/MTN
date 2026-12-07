@@ -1,0 +1,14 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.DS_Store

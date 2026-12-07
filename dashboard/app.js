@@ -82,6 +82,56 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   }
 
+  const transferForm = document.getElementById("transfer-form");
+  const requestPreview = document.getElementById("request-preview");
+  if (transferForm && requestPreview) {
+    transferForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!transferForm.reportValidity()) return;
+
+      const form = new FormData(transferForm);
+      const sender = String(form.get("senderMsisdn") || "").trim();
+      const body = {
+        receiverMsisdn: String(form.get("receiverMsisdn") || "").trim(),
+        targetSystem: String(form.get("targetSystem") || "").trim(),
+        type: String(form.get("type") || "").trim(),
+        transferAmount: String(form.get("transferAmount") || "").trim()
+      };
+
+      const productCode = String(form.get("productCode") || "").trim();
+      const productIdText = String(form.get("productId") || "").trim();
+      if (productCode) body.productCode = productCode;
+      if (productIdText) {
+        const productId = Number(productIdText);
+        if (!Number.isInteger(productId)) {
+          document.getElementById("product-id").setCustomValidity("Product ID must be a whole number.");
+          document.getElementById("product-id").reportValidity();
+          document.getElementById("product-id").setCustomValidity("");
+          return;
+        }
+        body.productId = productId;
+      }
+
+      const headers = ["Content-Type: application/json", "Authorization: Bearer [only supplied by the secured backend after OAuth succeeds]"];
+      const countryCode = String(form.get("countryCode") || "").trim();
+      const originChannelId = String(form.get("originChannelId") || "").trim();
+      const transactionId = String(form.get("transactionId") || "").trim();
+      if (countryCode) headers.push("x-country-code: " + countryCode);
+      if (originChannelId) headers.push("x-origin-channelid: " + originChannelId);
+      if (transactionId) headers.push("transactionId: " + transactionId);
+
+      const preview = {
+        method: "POST",
+        url: "https://api.mtn.com/v1/customers/" + encodeURIComponent(sender),
+        headers,
+        body
+      };
+      requestPreview.textContent = JSON.stringify(preview, null, 2) +
+        "\\n\\nPREVIEW ONLY — this request has not been sent. Live sending is disabled.";
+      requestPreview.hidden = false;
+    });
+  }
+
   testMtnButton.addEventListener("click", async function () {
     testMtnButton.disabled = true;
     testMtnButton.textContent = "Testing MTN…";

@@ -112,6 +112,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const details = [];
         if (payload.providerCode) details.push("MTN code: " + payload.providerCode);
         if (payload.providerMessage) details.push(payload.providerMessage);
+        if (payload.providerBodyPreview) details.push("MTN response: " + payload.providerBodyPreview);
         mtnFeedback.textContent = (payload.message || "MTN authentication test failed.") +
           (details.length ? " — " + details.join(" | ") : "") +
           " No data transfer was made.";

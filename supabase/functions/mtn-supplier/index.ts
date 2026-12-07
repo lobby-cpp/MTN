@@ -62,9 +62,9 @@ function safeProviderText(value: unknown, secrets: string[]): string | null {
     if (secret) text = text.split(secret).join("[redacted]");
   }
   text = text
-    .replace(/(client_secret|client_id)\s*[:=]\s*[^\s,;&]+/gi, "$1=[redacted]")
+    .replace(/(access_token|refresh_token|consumer_secret|consumer_key|client_secret|client_id)\s*[:=]\s*["']?[^"'\s,;&}]+/gi, "$1=[redacted]")
     .replace(/Bearer\s+[^\s,]+/gi, "Bearer [redacted]")
-    .replace(/[A-Za-z0-9_-]{48,}/g, "[redacted]");
+    .replace(/[A-Za-z0-9_-]{40,}/g, "[redacted]");
   return text.slice(0, 320);
 }
 
@@ -132,11 +132,13 @@ async function testMtnOAuth() {
 
     const safeCode = safeProviderText(providerCode, [consumerKey, consumerSecret]);
     const safeMessage = safeProviderText(providerMessage, [consumerKey, consumerSecret]);
+    const safeBodyPreview = safeProviderText(raw, [consumerKey, consumerSecret]);
     console.error("MTN OAuth rejected", JSON.stringify({
       httpStatus: response.status,
       providerCode: safeCode,
       contentType,
       jsonBody: Boolean(payload && typeof payload === "object"),
+      bodyPreview: safeBodyPreview,
     }));
 
     return jsonResponse({
@@ -145,6 +147,7 @@ async function testMtnOAuth() {
       mtnHttpStatus: response.status,
       providerCode: safeCode,
       providerMessage: safeMessage,
+      providerBodyPreview: safeBodyPreview,
       responseContentType: contentType,
       responseWasJson: Boolean(payload && typeof payload === "object"),
       message: safeMessage || "MTN did not issue an access token. The upstream HTTP status and response type are shown for diagnosis.",

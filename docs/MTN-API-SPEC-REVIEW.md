@@ -112,6 +112,6 @@ The endpoint paths and field names above are directly present in the supplied sc
 
 ## Current implementation status
 
-The Supabase `mtn-supplier` Edge Function currently authenticates a Supabase JWT and checks the caller's own `public.profiles.role = 'admin'`. Its POST handler deliberately returns HTTP 409 without calling MTN. This is intentional until the unresolved items above are answered.
+The Supabase `mtn-supplier` Edge Function authenticates a Supabase JWT and checks the caller's own `public.profiles.role = 'admin'`. It supports server-side OAuth testing, transfer submission, and transaction-status lookup. MTN production OAuth currently returns `invalid_client`; the transfer action therefore stops before calling `POST /customers/{senderMsisdn}` until MTN issues a valid access token. The exact values for `type`, `targetSystem`, and the data amount unit still need confirmation from MTN.
 
 Do not add MTN credentials to this public repository or browser code. Keep Consumer Key/Secret, OAuth tokens and any PIN material in Supabase Edge Function secrets only. Do not collect a SIM PIN in the dashboard.

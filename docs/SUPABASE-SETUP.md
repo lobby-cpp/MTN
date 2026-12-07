@@ -11,32 +11,32 @@
 - Requires a valid Supabase user JWT.
 - Checks the user's own `public.profiles.role` under existing RLS rules.
 - Only `admin` profiles are allowed.
-- Uses the publishable key and user JWT, not the service-role key.
+- Uses the public publishable key and caller JWT only, not the service-role key.
 
-## MTN OAuth test
-The backend supports `GET ?action=oauth-test`. It uses MTN's client-credentials request:
+## MTN OAuth
+MTN's current published OAuth guide documents this exact request:
 - URL: `https://api.mtn.com/v1/oauth/access_token?grant_type=client_credentials`
 - Method: POST
-- Content type: `application/x-www-form-urlencoded`
-- Body: `client_id` and `client_secret`
+- Header: `Content-Type: application/x-www-form-urlencoded`
+- Body: `client_id=<Production key>&client_secret=<Production secret>`
 
-MTN documentation: https://dev.developers.mtn.com/getting-started/understanding-oauth-20
+MTN source: https://developers.mtn.com/getting-started/understanding-oauth-20
 
-Configure these two Supabase Edge Function secrets in the Supabase Dashboard:
+The backend reads these two Supabase Function Secrets:
 - `MTN_CONSUMER_KEY`
 - `MTN_CONSUMER_SECRET`
 
-Never paste either value into ChatGPT, GitHub, Netlify browser variables, JavaScript, HTML, or SQL. The test function never returns the OAuth token to the browser or logs it.
+Values should be the current Fire Cloud app's **Production key** and **Production secret** shown under its approved app in the MTN Developer Portal. The values should be pasted without quotation marks or leading/trailing spaces. Do not paste credentials into chat, GitHub, Netlify browser variables, JavaScript or HTML.
 
-Supabase secrets instructions: https://supabase.com/docs/guides/functions/secrets
+The dashboard's **Test MTN connection** action calls `GET ?action=oauth-test`. It never submits a data transfer. A failed test now reports MTN's HTTP status and safe provider error code/message, but never returns an access token or credential values.
 
 ## Transfer behavior
-- POST still returns HTTP 409 and does not call the MTN transfer endpoint.
-- The request format is recorded in `docs/mtn-customer-datatransfer-v3.yaml`.
-- Live transfers remain blocked until MTN confirms the data amount unit/format; `type` and `targetSystem` values; data product code/ID rules; PIN meaning and handling; consent initiation and callback verification/retries; final transaction states; and the approved supplier commercial-use model.
-- Do not store or collect a customer's SIM PIN in the dashboard.
+- POST still returns HTTP 409 and does not call MTN's transfer endpoint.
+- The request schema is recorded in `docs/mtn-customer-datatransfer-v3.yaml`.
+- Transfers remain disabled until MTN confirms data units, transfer type/target values, product identifiers, PIN handling, consent/callback security, final transaction states, and supplier commercial-use permission.
+- Never collect a customer's SIM PIN in the dashboard.
 
 ## Frontend
-- The dashboard uses only the public Supabase publishable key.
+- Uses the public Supabase publishable key only.
 - Operator sign-in is through Supabase Auth.
-- "Test MTN connection" only obtains an OAuth token through Supabase. It does not submit a data transfer.
+- MTN credentials remain server-side in Supabase Function Secrets.

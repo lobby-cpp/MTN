@@ -1,6 +1,6 @@
 # MTN Customer Data Transfer — verification checklist
 
-Status: the supplied MTN Customer Transfer v3.0.0 OpenAPI document has been reviewed and committed as `docs/mtn-customer-datatransfer-v3.yaml`. See `docs/MTN-API-SPEC-REVIEW.md` for the complete field-by-field review.
+Status: the supplied MTN Customer Transfer v3.0.0 OpenAPI document has been reviewed and committed. The Supabase backend supports an authenticated transfer request and transaction-status lookup, but production OAuth currently returns `invalid_client`. See `docs/MTN-API-SPEC-REVIEW.md` for the field-by-field review.
 
 ## Confirmed by the supplied YAML
 
@@ -17,7 +17,8 @@ Status: the supplied MTN Customer Transfer v3.0.0 OpenAPI document has been revi
 
 ## Still requires MTN confirmation
 
-- [ ] OAuth request encoding, client authentication method, exact headers/body, expiry and token renewal.
+- [x] OAuth request uses the MTN client-credentials endpoint with form-encoded `client_id` and `client_secret`, kept server-side.
+- [ ] MTN must resolve the production `invalid_client` rejection and confirm the Production client credentials are activated.
 - [ ] Allowed values for `type`, `targetSystem`, `network`, `x-country-code`, `x-origin-channelid`, `paysrc`, source/destination account types, `productCode` and `productId`.
 - [ ] `transferAmount` unit and format for data transfers, min/max and precision.
 - [ ] Whether data transfers require `productCode`, `productId`, or both.
@@ -30,10 +31,10 @@ Status: the supplied MTN Customer Transfer v3.0.0 OpenAPI document has been revi
 - [ ] Ghana MSISDN format, supplier sender-line allowlisting, transfer limits, fees and commercial-resale approval.
 - [ ] Sandbox availability and controlled test procedure.
 
-## Required safeguards before enabling a live transfer
+## Required safeguards for live transfer testing
 
-1. Require an authenticated Supabase user and explicit administrator authorization.
-2. Keep all MTN credentials on the Supabase backend.
+1. Require an authenticated Supabase user and explicit administrator authorization. The deployed transfer endpoint enforces this.
+2. Keep MTN credentials and OAuth tokens on the Supabase backend. The deployed function does this.
 3. Validate recipient, product, amount, configured limits and an idempotency key.
 4. Follow MTN's confirmed consent and PIN process. Never collect a customer's SIM PIN in this dashboard.
 5. Store the MTN correlation/reference identifiers for each attempt.

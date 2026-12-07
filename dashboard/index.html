@@ -73,6 +73,21 @@
         </div>
       </section>
 
+      <section class="panel mtn-connection-panel" aria-labelledby="mtn-connection-heading">
+        <div class="connection-heading">
+          <div>
+            <p class="eyebrow">MTN API CONNECTION</p>
+            <h2 id="mtn-connection-heading">Check supplier API authentication</h2>
+            <p class="muted">This test requests an MTN OAuth access token securely through Supabase. It does not transfer data or disclose the token to this page.</p>
+          </div>
+          <span class="connection-status" id="mtn-connection-status">Not tested</span>
+        </div>
+        <div class="connection-actions">
+          <button id="test-mtn-button" class="secondary-button" type="button" disabled>Test MTN connection</button>
+          <p id="mtn-connection-feedback" class="connection-feedback" role="status" aria-live="polite">Sign in as the administrator to check the backend connection.</p>
+        </div>
+      </section>
+
       <section class="stats" aria-label="Supplier account overview">
         <article class="stat-card">
           <span class="stat-label">SUPPLIER LINE</span>
@@ -105,15 +120,15 @@
             <label for="recipient">Recipient MTN number</label>
             <input id="recipient" name="recipient" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 024 XXX XXXX" disabled>
             <div class="field-hint">Ghana MTN number. Format and validation will be finalized with the API.</div>
-            <label for="amount">Data amount</label>
+            <label for="amount">Transfer amount</label>
             <div class="input-unit">
               <input id="amount" name="amount" type="number" min="1" step="1" placeholder="Enter amount" disabled>
-              <span>MB</span>
+              <span>MTN unit</span>
             </div>
-            <div class="field-hint">Only eligible, transferable data balances can be used. Special data plans may not qualify.</div>
+            <div class="field-hint">The API schema does not specify the data amount unit. This field remains disabled until MTN confirms the required unit and format.</div>
             <div class="form-divider"></div>
             <button class="primary-button" type="submit" disabled>Transfer data <span>→</span></button>
-            <p class="disabled-note">Transfer controls will remain disabled until the MTN contract and secure transfer process are verified.</p>
+            <p class="disabled-note">The request format is mapped, but live transfers remain locked until MTN confirms the required values, PIN and consent process.</p>
           </form>
         </article>
 

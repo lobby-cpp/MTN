@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111018">
+  <meta name="description" content="Private MTN supplier dashboard for Fire Cloud Bundles.">
+  <title>MTN Supplier | Fire Cloud</title>
+  <link rel="icon" type="image/svg+xml" href="./fire-cloud-mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Fire Cloud supplier home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M25.4 4.5c2.2 8.1-5.8 10.8-5.8 17.1 0 2.1 1 4 2.6 5.1-.1-5.2 4.1-7.4 6.2-11.2 5.6 5.1 9.1 10.2 9.1 16.1a13.5 13.5 0 0 1-27 0c0-8.2 5.1-13.1 14.9-27.1Z"/>
+            <path class="mark-cut" d="M24.2 25.1c-3.8 3.2-5.8 5.9-5.8 9.2a5.7 5.7 0 0 0 11.4 0c0-3.1-2.2-6.2-5.6-9.2Z"/>
+          </svg>
+        </span>
+        <span class="brand-copy"><strong>FIRE CLOUD</strong><small>MTN SUPPLIER CONSOLE</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="private-pill"><span></span> PRIVATE WORKSPACE</span>
+        <span class="avatar" aria-label="Operator">FC</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">SUPPLIER OPERATIONS</p>
+          <h1>Good to see you.</h1>
+          <p class="intro">Manage transfers from your registered MTN supplier line.</p>
+        </div>
+        <div class="status-chip"><span class="pulse"></span><span>API setup in progress</span></div>
+      </section>
+
+      <section class="notice" aria-live="polite">
+        <div class="notice-icon">!</div>
+        <div>
+          <strong>Live transfers are not enabled yet</strong>
+          <p>This is the private dashboard prototype. We are verifying MTN's exact transfer fields, PIN handling and consent process before connecting a live supplier account.</p>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Supplier account overview">
+        <article class="stat-card">
+          <span class="stat-label">SUPPLIER LINE</span>
+          <strong class="stat-value">Not connected</strong>
+          <span class="stat-foot">Will be configured securely on the backend</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">TRANSFERABLE DATA</span>
+          <strong class="stat-value">Not available</strong>
+          <span class="stat-foot">No balance lookup has been connected</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">TODAY'S TRANSFERS</span>
+          <strong class="stat-value">—</strong>
+          <span class="stat-foot">No live transactions recorded</span>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <article class="panel transfer-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">NEW DATA TRANSFER</p>
+              <h2>Send data to an MTN number</h2>
+              <p class="muted">Use your eligible existing data balance to transfer to another MTN customer.</p>
+            </div>
+            <span class="panel-icon" aria-hidden="true">↗</span>
+          </div>
+
+          <form id="transfer-form">
+            <label for="recipient">Recipient MTN number</label>
+            <input id="recipient" name="recipient" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 024 XXX XXXX" disabled>
+            <div class="field-hint">Ghana MTN number. Format and validation will be finalized with the API.</div>
+
+            <label for="amount">Data amount</label>
+            <div class="input-unit">
+              <input id="amount" name="amount" type="number" min="1" step="1" placeholder="Enter amount" disabled>
+              <span>MB</span>
+            </div>
+            <div class="field-hint">Only eligible, transferable data balances can be used. Special data plans may not qualify.</div>
+
+            <div class="form-divider"></div>
+            <button class="primary-button" type="submit" disabled>Transfer data <span>→</span></button>
+            <p class="disabled-note">Transfer controls will be enabled after the API contract and secure authorization are implemented.</p>
+          </form>
+        </article>
+
+        <aside class="panel side-panel">
+          <p class="eyebrow">ACCOUNT SAFETY</p>
+          <h2>Your supplier line stays yours.</h2>
+          <ul class="safety-list">
+            <li><span class="check">✓</span><span>Only an authorized operator can initiate transfers.</span></li>
+            <li><span class="check">✓</span><span>MTN credentials stay on a secure backend.</span></li>
+            <li><span class="check">✓</span><span>Transfers are recorded and checked against MTN's final status.</span></li>
+          </ul>
+          <div class="side-divider"></div>
+          <div class="api-status">
+            <span class="status-dot"></span>
+            <div><strong>MTN Customer Data Transfer</strong><small>Production product approved · integration pending</small></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="history-heading">
+          <div><p class="eyebrow">ACTIVITY</p><h2>Recent transfers</h2></div>
+          <span class="history-tag">LIVE HISTORY NOT CONNECTED</span>
+        </div>
+        <div class="empty-state">
+          <div class="empty-icon">↗</div>
+          <strong>No transfers to show yet</strong>
+          <p>Once the secure MTN integration is ready, confirmed transfers will appear here.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>FIRE CLOUD BUNDLES</span>
+      <span>Private supplier tools · Not customer checkout</span>
+    </footer>
+  </div>
+</body>
+</html>

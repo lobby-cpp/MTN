@@ -1,12 +1,12 @@
 # MTN Supplier Dashboard
 
-Private operator dashboard for the Fire Cloud MTN supplier workflow.
+Operator dashboard for the Fire Cloud MTN supplier workflow. The static GitHub Pages site is public; supplier operations remain protected by Supabase administrator authentication.
 
 ## Current status
 
-This repository starts the supplier-side project. The dashboard is currently a **non-transactional prototype**. It does not call MTN, transfer data, request a MoMo payment, or store credentials.
+The dashboard includes an authenticated administrator sign-in, a transfer review form, live transfer submission through Supabase, and an MTN transaction-status lookup. MTN Consumer credentials and OAuth tokens stay server-side in Supabase.
 
-The MTN Developer Portal shows the Fire Cloud app approved for **MTN Customer Data Transfer** in Ghana. The supplied Customer Transfer v3.0.0 OpenAPI document is now stored in `docs/mtn-customer-datatransfer-v3.yaml`; see `docs/MTN-API-SPEC-REVIEW.md` for confirmed fields and unresolved requirements. Live transfers remain disabled until MTN clarifies the missing values, data units, PIN/consent lifecycle and final transaction-state rules.
+The MTN Developer Portal shows the Fire Cloud app approved for **MTN Customer Data Transfer** in Ghana. The supplied Customer Transfer v3.0.0 OpenAPI document is stored in `docs/mtn-customer-datatransfer-v3.yaml`; see `docs/MTN-API-SPEC-REVIEW.md` for confirmed fields and unresolved requirements. **MTN production OAuth currently responds `invalid_client`**, so transfers stop at authentication and are not sent to the transfer endpoint until MTN accepts the Production credentials.
 
 ## Intended model
 
@@ -17,7 +17,7 @@ The MTN Developer Portal shows the Fire Cloud app approved for **MTN Customer Da
 
 ## Repository layout
 
-- `dashboard/`: responsive operator-dashboard prototype.
+- `dashboard/`: responsive supplier dashboard published by GitHub Pages.
 - `docs/`: API verification checklist and integration notes.
 - `.env.example`: names of future environment settings only; no secrets.
 
@@ -32,20 +32,20 @@ The MTN Developer Portal shows the Fire Cloud app approved for **MTN Customer Da
 
 ## Next step
 
-Use `docs/mtn-customer-datatransfer-v3.yaml`, `docs/MTN-API-SPEC-REVIEW.md`, and `docs/MTN-API-CHECKLIST.md` as the source of truth for the current API review. Ask MTN to clarify all unresolved items before implementing a live transfer.
-
-## Local preview
-
-Open `dashboard/index.html` in a browser. The submit button is intentionally disabled until the MTN contract and secure backend are implemented.
+1. Resolve MTN's Production OAuth `invalid_client` rejection.
+2. Obtain MTN-confirmed values for `type`, `targetSystem`, data amount units, and the consent lifecycle.
+3. Test using a controlled second SIM and check the transaction status before treating a transfer as complete.
 
 
 ## Hosting
 
-- Dashboard site: https://mtn-supplier-dashboard.netlify.app
-- Static publish directory: `dashboard/` (configured in the root `netlify.toml`).
-- Supabase handles operator authentication and the backend status endpoint.
-- To enable continuous deployment from GitHub, link this repository to the existing Netlify project and keep the production branch as `main`. Until that repository link is completed, GitHub commits do not automatically update the currently published Netlify snapshot.
+- GitHub repository: https://github.com/lobby-cpp/MTN
+- Target dashboard URL: https://lobby-cpp.github.io/MTN/
+- Workflow: `.github/workflows/deploy-pages.yml`
+- Static publish directory: `dashboard/`
+- Enable Pages once in **Settings → Pages → Source: GitHub Actions**.
+- The repository and static dashboard are public. Supabase sign-in and the server-side `profiles.role = 'admin'` check protect supplier operations. GitHub Pages does not preserve Netlify team SSO.
 
 ## Supabase supplier backend
 
-See [docs/SUPABASE-SETUP.md](docs/SUPABASE-SETUP.md). The `mtn-supplier` Edge Function requires a valid Supabase JWT and an administrator profile. It does not yet perform an MTN transfer.
+See [docs/SUPABASE-SETUP.md](docs/SUPABASE-SETUP.md). The `mtn-supplier` Edge Function requires a valid Supabase JWT and an administrator profile. It handles OAuth, transfer submission and transaction-status requests on the server. MTN currently rejects the Production client ID with `invalid_client`, so a real transfer request cannot get past authentication yet.

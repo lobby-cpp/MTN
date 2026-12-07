@@ -41,8 +41,8 @@
       <section class="notice" aria-live="polite">
         <div class="notice-icon">!</div>
         <div>
-          <strong>Transfer details are now available for entry</strong>
-          <p>You can prepare and review the MTN request below. The final send action remains locked until MTN OAuth is accepted and the required production values and consent flow are confirmed. Nothing is sent when you build a preview.</p>
+          <strong>Live transfer submission is connected</strong>
+          <p>After administrator sign-in, the Send button submits the request through the secured Supabase backend to MTN. MTN must first issue an OAuth token; at present its production endpoint is returning invalid_client, so requests will stop before submission until MTN accepts the credentials.</p>
         </div>
       </section>
 
@@ -153,11 +153,13 @@
             <input id="transaction-id" name="transactionId" type="text" placeholder="Optional correlation ID" disabled>
 
             <div class="form-divider"></div>
-            <button class="primary-button" type="submit" disabled>Build request preview <span>→</span></button>
-            <p class="disabled-note">This prepares a local preview only. It does not contact MTN or transfer data.</p>
+            <button class="primary-button" type="submit" disabled>Review transfer <span>→</span></button>
+            <p class="disabled-note">Review the exact request before submitting it to MTN. The backend obtains the OAuth token and never exposes it to the browser.</p>
             <pre id="request-preview" class="request-preview" hidden></pre>
-            <button id="send-transfer-button" class="secondary-button" type="button" disabled>Send transfer to MTN · Locked</button>
-            <p class="disabled-note">Live submission stays locked because MTN is still rejecting OAuth with invalid_client and has not confirmed the required type, targetSystem, amount unit and consent instructions. Do not enter a PIN here.</p>
+            <button id="send-transfer-button" class="secondary-button live-send-button" type="button" disabled>Send real transfer to MTN</button>
+            <button id="check-transfer-status-button" class="secondary-button" type="button" disabled>Check MTN transaction status</button>
+            <p id="transfer-feedback" class="transfer-feedback" role="status" aria-live="polite">Sign in as the supplier administrator to prepare a transfer.</p>
+            <p class="disabled-note">A successful HTTP response is not proof of final completion. Check the MTN transaction status. Never retry an uncertain transfer until its status is checked. No SIM PIN is collected on this page.</p>
           </form>
         </article>
 

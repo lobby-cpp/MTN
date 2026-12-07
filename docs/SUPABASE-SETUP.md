@@ -1,47 +1,42 @@
 # Supabase supplier backend
 
 ## Project and function
-- Supabase project: `xcldgitlntqrczbmqzjp`
-- Edge Function: `mtn-supplier`
+- Project: `xcldgitlntqrczbmqzjp`
+- Function: `mtn-supplier`
 - Endpoint: `https://xcldgitlntqrczbmqzjp.supabase.co/functions/v1/mtn-supplier`
 - JWT verification: enabled
+- Dashboard origin allowed by CORS: `https://mtn-supplier-dashboard.netlify.app`
 
-## Current behavior
+## Supplier authentication
 - Requires a valid Supabase user JWT.
-- Reads the signed-in user's own `public.profiles.role` under the existing RLS policy and only accepts `admin`.
-- Uses the public Supabase key and caller JWT only. No service-role key is used.
-- GET verifies supplier operator access and reports pending integration state.
-- POST returns HTTP 409 and does not call MTN.
-- Dashboard transfer inputs and transfer button remain disabled.
+- Checks the user's own `public.profiles.role` under existing RLS rules.
+- Only `admin` profiles are allowed.
+- Uses the publishable key and user JWT, not the service-role key.
 
-## MTN Customer Transfer specification
+## MTN OAuth test
+The backend supports `GET ?action=oauth-test`. It uses MTN's client-credentials request:
+- URL: `https://api.mtn.com/v1/oauth/access_token?grant_type=client_credentials`
+- Method: POST
+- Content type: `application/x-www-form-urlencoded`
+- Body: `client_id` and `client_secret`
 
-The reviewed source is stored at `docs/mtn-customer-datatransfer-v3.yaml`. The field-by-field review is in `docs/MTN-API-SPEC-REVIEW.md`.
+MTN documentation: https://dev.developers.mtn.com/getting-started/understanding-oauth-20
 
-The OpenAPI document defines:
-- Production base URL `https://api.mtn.com/v1`.
-- OAuth2 client-credentials security with token URL `https://api.mtn.com/v1/oauth/access_token`.
-- Transfer: `POST /customers/{senderMsisdn}`.
-- Transaction status: `GET /customers/transactionStatus`.
-- Threshold: `GET /customers/{senderMsisdn}/threshold`.
-- Consent notification: `POST /notification`.
+Configure these two Supabase Edge Function secrets in the Supabase Dashboard:
+- `MTN_CONSUMER_KEY`
+- `MTN_CONSUMER_SECRET`
 
-The generic transfer schema requires `receiverMsisdn`, `targetSystem`, and `type`. It lists product identifiers, transfer amount, callback URL and PIN as optional fields, but does not provide enum values, amount units, PIN semantics, the consent lifecycle, callback verification details or final transaction-state values. The threshold description specifically references airtime limits; the file does not define a supplier data-balance inquiry endpoint.
+Never paste either value into ChatGPT, GitHub, Netlify browser variables, JavaScript, HTML, or SQL. The test function never returns the OAuth token to the browser or logs it.
 
-## Security rules
+Supabase secrets instructions: https://supabase.com/docs/guides/functions/secrets
 
-- The dashboard is hosted at `https://mtn-supplier-dashboard.netlify.app`.
-- The publishable key in `dashboard/app.js` is public by design.
-- Never commit MTN Consumer Key/Secret, OAuth tokens, transfer PINs, Supabase service-role keys or Supabase secret keys.
-- Store MTN credentials as Supabase Edge Function secrets only.
-- The GitHub repository is public. It must contain source code and documentation only, never credentials.
+## Transfer behavior
+- POST still returns HTTP 409 and does not call the MTN transfer endpoint.
+- The request format is recorded in `docs/mtn-customer-datatransfer-v3.yaml`.
+- Live transfers remain blocked until MTN confirms the data amount unit/format; `type` and `targetSystem` values; data product code/ID rules; PIN meaning and handling; consent initiation and callback verification/retries; final transaction states; and the approved supplier commercial-use model.
+- Do not store or collect a customer's SIM PIN in the dashboard.
 
-## Before enabling MTN transfers
-
-1. Obtain MTN's written clarification for the unresolved items in `docs/MTN-API-SPEC-REVIEW.md`.
-2. Configure OAuth credentials securely in Supabase Edge Function secrets, never in browser code.
-3. Implement the documented consent/callback and transaction-status handling.
-4. Add idempotency, immutable audit history, recipient validation, rate limits and explicit operator confirmation.
-5. Perform an MTN-approved controlled test before production use.
-
-No MTN credentials are configured by the current implementation.
+## Frontend
+- The dashboard uses only the public Supabase publishable key.
+- Operator sign-in is through Supabase Auth.
+- "Test MTN connection" only obtains an OAuth token through Supabase. It does not submit a data transfer.

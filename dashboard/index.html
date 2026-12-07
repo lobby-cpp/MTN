@@ -8,7 +8,7 @@
   <title>MTN Supplier | Fire Cloud</title>
   <link rel="icon" type="image/svg+xml" href="./fire-cloud-mark.svg">
   <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -35,14 +35,41 @@
           <h1>Good to see you.</h1>
           <p class="intro">Manage transfers from your registered MTN supplier line.</p>
         </div>
-        <div class="status-chip"><span class="pulse"></span><span>API setup in progress</span></div>
+        <div class="status-chip"><span class="pulse"></span><span id="dashboard-status-text">Sign-in required</span></div>
       </section>
 
       <section class="notice" aria-live="polite">
         <div class="notice-icon">!</div>
         <div>
           <strong>Live transfers are not enabled yet</strong>
-          <p>This is the private dashboard prototype. We are verifying MTN's exact transfer fields, PIN handling and consent process before connecting a live supplier account.</p>
+          <p>This dashboard verifies the supplier operator through Supabase. MTN transfers remain disabled while the exact request fields, PIN handling, consent process and final-status rules are being verified.</p>
+        </div>
+      </section>
+
+      <section class="panel auth-panel" aria-labelledby="auth-heading">
+        <div class="auth-heading">
+          <div>
+            <p class="eyebrow">SUPPLIER AUTHENTICATION</p>
+            <h2 id="auth-heading">Sign in to your operator account</h2>
+            <p class="muted">Only the existing Supabase administrator account can access supplier status.</p>
+          </div>
+          <span class="auth-lock" aria-hidden="true">🔒</span>
+        </div>
+        <div class="auth-layout">
+          <form id="login-form" class="auth-form">
+            <label for="operator-email">Administrator email</label>
+            <input id="operator-email" name="email" type="email" autocomplete="username" required placeholder="Enter your administrator email">
+            <label for="operator-password">Password</label>
+            <input id="operator-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+            <button id="login-button" class="primary-button" type="submit">Sign in securely <span>→</span></button>
+          </form>
+          <div class="auth-status-box">
+            <span class="stat-label">OPERATOR ACCESS</span>
+            <strong id="auth-status-title">Not signed in</strong>
+            <p id="auth-status-text">Sign in with the Supabase administrator account. Student accounts cannot use this dashboard.</p>
+            <button id="sign-out-button" class="secondary-button" type="button" hidden>Sign out</button>
+            <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 
@@ -74,22 +101,19 @@
             </div>
             <span class="panel-icon" aria-hidden="true">↗</span>
           </div>
-
           <form id="transfer-form">
             <label for="recipient">Recipient MTN number</label>
             <input id="recipient" name="recipient" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 024 XXX XXXX" disabled>
             <div class="field-hint">Ghana MTN number. Format and validation will be finalized with the API.</div>
-
             <label for="amount">Data amount</label>
             <div class="input-unit">
               <input id="amount" name="amount" type="number" min="1" step="1" placeholder="Enter amount" disabled>
               <span>MB</span>
             </div>
             <div class="field-hint">Only eligible, transferable data balances can be used. Special data plans may not qualify.</div>
-
             <div class="form-divider"></div>
             <button class="primary-button" type="submit" disabled>Transfer data <span>→</span></button>
-            <p class="disabled-note">Transfer controls will be enabled after the API contract and secure authorization are implemented.</p>
+            <p class="disabled-note">Transfer controls will remain disabled until the MTN contract and secure transfer process are verified.</p>
           </form>
         </article>
 
@@ -97,9 +121,9 @@
           <p class="eyebrow">ACCOUNT SAFETY</p>
           <h2>Your supplier line stays yours.</h2>
           <ul class="safety-list">
-            <li><span class="check">✓</span><span>Only an authorized operator can initiate transfers.</span></li>
+            <li><span class="check">✓</span><span>Only an authorized operator can access supplier operations.</span></li>
             <li><span class="check">✓</span><span>MTN credentials stay on a secure backend.</span></li>
-            <li><span class="check">✓</span><span>Transfers are recorded and checked against MTN's final status.</span></li>
+            <li><span class="check">✓</span><span>Transfers will be checked against MTN's final status.</span></li>
           </ul>
           <div class="side-divider"></div>
           <div class="api-status">

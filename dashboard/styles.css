@@ -119,3 +119,6 @@ footer span:first-child { color:#c8c2d1; font-weight:800; }
   .auth-layout { grid-template-columns:1fr; }
   .auth-heading { align-items:flex-start; }
 }
+
+/* Visible keyboard focus for operator sign-in controls. */
+input:focus-visible,button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }

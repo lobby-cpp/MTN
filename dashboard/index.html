@@ -41,8 +41,8 @@
       <section class="notice" aria-live="polite">
         <div class="notice-icon">!</div>
         <div>
-          <strong>Live transfers are not enabled yet</strong>
-          <p>This dashboard verifies the supplier operator through Supabase. MTN transfers remain disabled while the exact request fields, PIN handling, consent process and final-status rules are being verified.</p>
+          <strong>Transfer details are now available for entry</strong>
+          <p>You can prepare and review the MTN request below. The final send action remains locked until MTN OAuth is accepted and the required production values and consent flow are confirmed. Nothing is sent when you build a preview.</p>
         </div>
       </section>
 
@@ -117,18 +117,47 @@
             <span class="panel-icon" aria-hidden="true">↗</span>
           </div>
           <form id="transfer-form">
+            <label for="sender-msisdn">Supplier MTN number (sender)</label>
+            <input id="sender-msisdn" name="senderMsisdn" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Enter the supplier MTN number">
+            <div class="field-hint">This becomes the senderMsisdn path value in MTN's POST request.</div>
+
             <label for="recipient">Recipient MTN number</label>
-            <input id="recipient" name="recipient" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 024 XXX XXXX" disabled>
-            <div class="field-hint">Ghana MTN number. Format and validation will be finalized with the API.</div>
+            <input id="recipient" name="receiverMsisdn" type="tel" inputmode="tel" autocomplete="tel" required placeholder="e.g. 024 XXX XXXX">
+            <div class="field-hint">This becomes receiverMsisdn in the request body.</div>
+
+            <label for="transfer-type">MTN transfer type (type)</label>
+            <input id="transfer-type" name="type" type="text" required placeholder="Enter the exact value confirmed by MTN">
+            <div class="field-hint">Required by the API schema. The allowed value is not listed in the Swagger file.</div>
+
+            <label for="target-system">Target system</label>
+            <input id="target-system" name="targetSystem" type="text" required placeholder="Enter the exact value confirmed by MTN">
+            <div class="field-hint">Required by the API schema. Do not guess this value.</div>
+
             <label for="amount">Transfer amount</label>
-            <div class="input-unit">
-              <input id="amount" name="amount" type="number" min="1" step="1" placeholder="Enter amount" disabled>
-              <span>MTN unit</span>
-            </div>
-            <div class="field-hint">The API schema does not specify the data amount unit. This field remains disabled until MTN confirms the required unit and format.</div>
+            <input id="amount" name="transferAmount" type="text" inputmode="decimal" required placeholder="Enter amount as MTN specifies">
+            <div class="field-hint">The schema defines this as a string but does not define the data unit (MB, GB or another format).</div>
+
+            <label for="product-code">Product code (optional)</label>
+            <input id="product-code" name="productCode" type="text" placeholder="Only enter an MTN-confirmed product code">
+
+            <label for="product-id">Product ID (optional)</label>
+            <input id="product-id" name="productId" type="number" step="1" placeholder="Only enter an MTN-confirmed numeric ID">
+
             <div class="form-divider"></div>
-            <button class="primary-button" type="submit" disabled>Transfer data <span>→</span></button>
-            <p class="disabled-note">The request format is mapped, but live transfers remain locked until MTN confirms the required values, PIN and consent process.</p>
+            <p class="eyebrow">OPTIONAL REQUEST HEADERS</p>
+            <label for="country-code">x-country-code</label>
+            <input id="country-code" name="countryCode" type="text" placeholder="Enter MTN-confirmed country code">
+            <label for="origin-channel">x-origin-channelid</label>
+            <input id="origin-channel" name="originChannelId" type="text" placeholder="Enter MTN-confirmed channel ID">
+            <label for="transaction-id">transactionId</label>
+            <input id="transaction-id" name="transactionId" type="text" placeholder="Optional correlation ID">
+
+            <div class="form-divider"></div>
+            <button class="primary-button" type="submit">Build request preview <span>→</span></button>
+            <p class="disabled-note">This prepares a local preview only. It does not contact MTN or transfer data.</p>
+            <pre id="request-preview" class="request-preview" hidden></pre>
+            <button id="send-transfer-button" class="secondary-button" type="button" disabled>Send transfer to MTN · Locked</button>
+            <p class="disabled-note">Live submission stays locked because MTN is still rejecting OAuth with invalid_client and has not confirmed the required type, targetSystem, amount unit and consent instructions. Do not enter a PIN here.</p>
           </form>
         </article>
 

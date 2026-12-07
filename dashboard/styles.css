@@ -135,3 +135,6 @@ input:focus-visible,button:focus-visible { outline:2px solid var(--gold); outlin
   .connection-actions { align-items:stretch; flex-direction:column; }
   .connection-actions .secondary-button { width:100%; }
 }
+
+.request-preview { display:block; max-height:360px; margin:16px 0; padding:14px; overflow:auto; border:1px solid var(--line); border-radius:10px; background:#100f17; color:#ded9e8; font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+#send-transfer-button { width:100%; opacity:.55; cursor:not-allowed; }

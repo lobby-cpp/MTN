@@ -26,6 +26,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   if (!loginForm) return;
 
   function setSignedOut(message) {
+    setTransferEntryEnabled(false);
     authTitle.textContent = "Not signed in";
     authText.textContent = "Sign in with the Supabase administrator account. Student accounts cannot use this dashboard.";
     authFeedback.textContent = message || "";
@@ -38,6 +39,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   async function verifySupplierAccess() {
+    setTransferEntryEnabled(false);
     authTitle.textContent = "Checking administrator access…";
     authText.textContent = "Verifying your account with the secured Supabase function.";
     authFeedback.textContent = "";
@@ -72,6 +74,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     loginForm.hidden = true;
     signOutButton.hidden = false;
     testMtnButton.disabled = false;
+    setTransferEntryEnabled(true);
 
     if (result.data.mtnCredentialsConfigured) {
       mtnStatus.textContent = "Credentials configured";
@@ -84,6 +87,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   const transferForm = document.getElementById("transfer-form");
   const requestPreview = document.getElementById("request-preview");
+  function setTransferEntryEnabled(enabled) {
+    if (!transferForm) return;
+    transferForm.querySelectorAll("input, button[type='submit']").forEach(function (control) {
+      control.disabled = !enabled;
+    });
+  }
   if (transferForm && requestPreview) {
     transferForm.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -127,7 +136,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         body
       };
       requestPreview.textContent = JSON.stringify(preview, null, 2) +
-        "\\n\\nPREVIEW ONLY — this request has not been sent. Live sending is disabled.";
+        "\n\nPREVIEW ONLY — this request has not been sent. Live sending is disabled.";
       requestPreview.hidden = false;
     });
   }

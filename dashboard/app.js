@@ -106,8 +106,15 @@ document.addEventListener("DOMContentLoaded", async function () {
       let payload = {};
       try { payload = await response.json(); } catch (_) {}
       if (!response.ok || payload.ok !== true) {
-        mtnStatus.textContent = "Not connected";
-        mtnFeedback.textContent = payload.message || "MTN authentication test failed.";
+        mtnStatus.textContent = payload.mtnHttpStatus
+          ? "MTN HTTP " + payload.mtnHttpStatus
+          : "Not connected";
+        const details = [];
+        if (payload.providerCode) details.push("MTN code: " + payload.providerCode);
+        if (payload.providerMessage) details.push(payload.providerMessage);
+        mtnFeedback.textContent = (payload.message || "MTN authentication test failed.") +
+          (details.length ? " — " + details.join(" | ") : "") +
+          " No data transfer was made.";
         return;
       }
 

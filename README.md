@@ -37,3 +37,15 @@ Download the Customer Data Transfer Swagger/OpenAPI file from the authenticated 
 ## Local preview
 
 Open `dashboard/index.html` in a browser. The submit button is intentionally disabled until the MTN contract and secure backend are implemented.
+
+
+## Hosting
+
+- Dashboard site: https://mtn-supplier-dashboard.netlify.app
+- Static publish directory: `dashboard/` (configured in the root `netlify.toml`).
+- Supabase handles operator authentication and the backend status endpoint.
+- To enable continuous deployment from GitHub, link this repository to the existing Netlify project and keep the production branch as `main`. Until that repository link is completed, GitHub commits do not automatically update the currently published Netlify snapshot.
+
+## Supabase supplier backend
+
+See [docs/SUPABASE-SETUP.md](docs/SUPABASE-SETUP.md). The `mtn-supplier` Edge Function requires a valid Supabase JWT and an administrator profile. It does not yet perform an MTN transfer.

@@ -1,8 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Public publishable key only. Never place MTN or Supabase secret keys here.
+// This publishable key is intended for browser use. Never put MTN credentials
+// or a Supabase service-role/secret key in this file.
 const SUPABASE_URL = "https://xcldgitlntqrczbmqzjp.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_UtB_kI7AubYxqMAsa3RPsA_y0XmlzJa";
+const SUPPLIER_FUNCTION_URL = SUPABASE_URL + "/functions/v1/mtn-supplier";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -18,6 +20,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   const authText = document.getElementById("auth-status-text");
   const authFeedback = document.getElementById("auth-feedback");
   const dashboardStatus = document.getElementById("dashboard-status-text");
+  const testMtnButton = document.getElementById("test-mtn-button");
+  const mtnStatus = document.getElementById("mtn-connection-status");
+  const mtnFeedback = document.getElementById("mtn-connection-feedback");
   if (!loginForm) return;
 
   function setSignedOut(message) {
@@ -26,7 +31,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     authFeedback.textContent = message || "";
     loginForm.hidden = false;
     signOutButton.hidden = true;
+    testMtnButton.disabled = true;
     dashboardStatus.textContent = "Sign-in required";
+    mtnStatus.textContent = "Not tested";
+    mtnFeedback.textContent = "Sign in as the administrator to check the backend connection.";
   }
 
   async function verifySupplierAccess() {
@@ -34,6 +42,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     authText.textContent = "Verifying your account with the secured Supabase function.";
     authFeedback.textContent = "";
     dashboardStatus.textContent = "Checking access";
+    testMtnButton.disabled = true;
 
     const result = await supabase.functions.invoke("mtn-supplier", { method: "GET" });
     if (result.error) {
@@ -62,7 +71,59 @@ document.addEventListener("DOMContentLoaded", async function () {
     dashboardStatus.textContent = "Operator verified · transfers off";
     loginForm.hidden = true;
     signOutButton.hidden = false;
+    testMtnButton.disabled = false;
+
+    if (result.data.mtnCredentialsConfigured) {
+      mtnStatus.textContent = "Credentials configured";
+      mtnFeedback.textContent = "MTN credentials are present in Supabase. Run the authentication test when ready.";
+    } else {
+      mtnStatus.textContent = "Credentials needed";
+      mtnFeedback.textContent = "Add MTN_CONSUMER_KEY and MTN_CONSUMER_SECRET to Supabase Function Secrets. Do not enter them on this page.";
+    }
   }
+
+  testMtnButton.addEventListener("click", async function () {
+    testMtnButton.disabled = true;
+    testMtnButton.textContent = "Testing MTN…";
+    mtnStatus.textContent = "Testing";
+    mtnFeedback.textContent = "Requesting an OAuth token securely from Supabase…";
+
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session || !data.session.access_token) {
+        throw new Error("Your administrator session has expired. Sign in again.");
+      }
+
+      const response = await fetch(SUPPLIER_FUNCTION_URL + "?action=oauth-test", {
+        method: "GET",
+        headers: {
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + data.session.access_token
+        },
+        cache: "no-store"
+      });
+
+      let payload = {};
+      try { payload = await response.json(); } catch (_) {}
+      if (!response.ok || payload.ok !== true) {
+        mtnStatus.textContent = "Not connected";
+        mtnFeedback.textContent = payload.message || "MTN authentication test failed.";
+        return;
+      }
+
+      mtnStatus.textContent = "MTN connected";
+      const expiry = payload.expiresInSeconds
+        ? " Token lifetime reported: " + payload.expiresInSeconds + " seconds."
+        : "";
+      mtnFeedback.textContent = (payload.message || "MTN authentication succeeded.") + expiry;
+    } catch (error) {
+      mtnStatus.textContent = "Test failed";
+      mtnFeedback.textContent = error.message || "Unable to test MTN authentication.";
+    } finally {
+      testMtnButton.disabled = false;
+      testMtnButton.textContent = "Test MTN connection";
+    }
+  });
 
   loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();

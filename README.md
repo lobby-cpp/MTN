@@ -6,7 +6,7 @@ Private operator dashboard for the Fire Cloud MTN supplier workflow.
 
 This repository starts the supplier-side project. The dashboard is currently a **non-transactional prototype**. It does not call MTN, transfer data, request a MoMo payment, or store credentials.
 
-The MTN Developer Portal shows the Fire Cloud app approved for **MTN Customer Data Transfer** in Ghana. Before enabling transactions, the exact production request contract and approval/consent process must be confirmed from the Swagger specification in the logged-in portal.
+The MTN Developer Portal shows the Fire Cloud app approved for **MTN Customer Data Transfer** in Ghana. The supplied Customer Transfer v3.0.0 OpenAPI document is now stored in `docs/mtn-customer-datatransfer-v3.yaml`; see `docs/MTN-API-SPEC-REVIEW.md` for confirmed fields and unresolved requirements. Live transfers remain disabled until MTN clarifies the missing values, data units, PIN/consent lifecycle and final transaction-state rules.
 
 ## Intended model
 
@@ -32,7 +32,7 @@ The MTN Developer Portal shows the Fire Cloud app approved for **MTN Customer Da
 
 ## Next step
 
-Download the Customer Data Transfer Swagger/OpenAPI file from the authenticated MTN Developer Portal and place a sanitized copy in `docs/` (remove any credential values or private account data). Use `docs/MTN-API-CHECKLIST.md` to verify the required fields and consent flow before implementing a live transfer.
+Use `docs/mtn-customer-datatransfer-v3.yaml`, `docs/MTN-API-SPEC-REVIEW.md`, and `docs/MTN-API-CHECKLIST.md` as the source of truth for the current API review. Ask MTN to clarify all unresolved items before implementing a live transfer.
 
 ## Local preview
 

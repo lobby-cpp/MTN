@@ -1,0 +1,1025 @@
+openapi: 3.0.1
+info:
+  title: Customer Transfer
+  description: API will enable MTN customers to transfer part of their active airtime
+    or data to another MTN customer. This service excludes special data plans
+  license:
+    name: MADAPI
+    url: https://developers.mtn.com/
+  version: 3.0.0 - Last updated date:2026-10-22 19:15:56
+servers:
+- url: https://api.mtn.com/v1
+  description: Production Server
+security:
+- OAuth2: []
+tags:
+- name: CustomerTransfer
+paths:
+  /customers/transactionStatus:
+    get:
+      tags:
+      - CustomerTransfer
+      summary: Provides the status of a transaction
+      description: Provides the status of a transaction and ensures that the state
+        of the transaction is communicated to service providers.
+      operationId: CustomerTransferService_get_transactionStatus_customerstransaction
+      parameters:
+      - name: network
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: operation
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: targetSystem
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: transactionId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: x-country-code
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: HTTP 200 indicating the request succeeded; the response body
+            follows the documented schema for this operation and includes correlation
+            identifiers where applicable for traceability across MTN MADAPI customer
+            transfer flows.
+          content:
+            application/json:
+              schema:
+                title: CustomerTransferResponse
+                type: object
+                properties:
+                  statusCode:
+                    type: string
+                  statusMessage:
+                    type: string
+                  supportMessage:
+                    type: string
+                  transactionId:
+                    type: string
+                  sequenceNo:
+                    type: string
+                  data:
+                    title: CustomerTransferResponseData
+                    type: object
+                    properties:
+                      description:
+                        type: string
+                      valueCharged:
+                        type: integer
+                        format: int64
+                      unit:
+                        type: string
+                      productName:
+                        type: string
+                      productId:
+                        type: string
+                      productType:
+                        type: string
+                      productCode:
+                        type: string
+                      agentId:
+                        type: string
+                      notification:
+                        type: string
+                      localTransactionId:
+                        type: string
+                      transactionState:
+                        type: string
+                      customerId:
+                        type: string
+                      receiverMsisdn:
+                        type: string
+                      accountBalances:
+                        type: array
+                        items:
+                          title: AccountBalance
+                          type: object
+                          properties:
+                            amount:
+                              title: Amount
+                              type: object
+                              properties:
+                                value:
+                                  type: string
+                                currencyCode:
+                                  type: string
+                            balanceType:
+                              type: string
+                  downstreamStatusCode:
+                    type: integer
+                    format: int32
+        "400":
+          description: "Bad request. Invalid request parameters, missing required\
+            \ fields, or validation errors."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "400"
+                statusMessage: "Bad request. Invalid request parameters, missing required\
+                  \ fields, or validation errors."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "401":
+          description: "Unauthorized. Invalid or missing authorization credentials,\
+            \ insufficient permissions, or authentication failure."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "401"
+                statusMessage: "Unauthorized. Invalid or missing authorization credentials,\
+                  \ insufficient permissions, or authentication failure."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "403":
+          description: Forbidden. Access denied. The request is valid but the server
+            refuses to perform it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "403"
+                statusMessage: Forbidden. Access denied. The request is valid but
+                  the server refuses to perform it.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "404":
+          description: Not found. The requested resource was not found or does not
+            exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "404"
+                statusMessage: Not found. The requested resource was not found or
+                  does not exist.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "500":
+          description: "Internal server error. Unexpected system failure, database\
+            \ connectivity issues, or external service integration problems."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "500"
+                statusMessage: "Internal server error. Unexpected system failure,\
+                  \ database connectivity issues, or external service integration\
+                  \ problems."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "502":
+          description: Bad gateway. The server acting as a gateway received an invalid
+            response from an upstream server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "502"
+                statusMessage: Bad gateway. The server acting as a gateway received
+                  an invalid response from an upstream server.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "503":
+          description: Service unavailable. The server is temporarily unable to handle
+            the request due to maintenance or overload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "503"
+                statusMessage: Service unavailable. The server is temporarily unable
+                  to handle the request due to maintenance or overload.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+      deprecated: false
+  /customers/{senderMsisdn}:
+    post:
+      tags:
+      - CustomerTransfer
+      summary: Customers will be able to transfer airtime or data
+      description: Customers will be able to transfer airtime or data to other MTN
+        customers using both traditional and digital channel options available to
+        them.
+      operationId: CustomerTransferService_post_transfer_customerssenderMsisd
+      parameters:
+      - name: network
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: senderMsisdn
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: transactionId
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: x-country-code
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: x-origin-channelid
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              title: CustomerTransferRequest
+              required:
+              - receiverMsisdn
+              - targetSystem
+              - type
+              type: object
+              properties:
+                receiverMsisdn:
+                  type: string
+                productCode:
+                  type: string
+                productId:
+                  type: integer
+                  format: int32
+                type:
+                  type: string
+                agentId:
+                  type: string
+                transferAmount:
+                  type: string
+                callbackUrl:
+                  type: string
+                pin:
+                  type: string
+                additionalInformation:
+                  type: array
+                  items:
+                    title: AdditionalInformation
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      description:
+                        type: string
+                targetSystem:
+                  type: string
+                paysrc:
+                  type: string
+                srcAccountType:
+                  type: integer
+                  format: int32
+                dstAccountType:
+                  type: integer
+                  format: int32
+        required: true
+      responses:
+        "200":
+          description: HTTP 200 indicating the request succeeded; the response body
+            follows the documented schema for this operation and includes correlation
+            identifiers where applicable for traceability across MTN MADAPI customer
+            transfer flows.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/com_mtn_aggregator_models_response_CustomerTransferResponse'
+        "400":
+          description: "Bad request. Invalid request parameters, missing required\
+            \ fields, or validation errors."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "400"
+                statusMessage: "Bad request. Invalid request parameters, missing required\
+                  \ fields, or validation errors."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "401":
+          description: "Unauthorized. Invalid or missing authorization credentials,\
+            \ insufficient permissions, or authentication failure."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "401"
+                statusMessage: "Unauthorized. Invalid or missing authorization credentials,\
+                  \ insufficient permissions, or authentication failure."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "403":
+          description: Forbidden. Access denied. The request is valid but the server
+            refuses to perform it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "403"
+                statusMessage: Forbidden. Access denied. The request is valid but
+                  the server refuses to perform it.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "404":
+          description: Not found. The requested resource was not found or does not
+            exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "404"
+                statusMessage: Not found. The requested resource was not found or
+                  does not exist.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "500":
+          description: "Internal server error. Unexpected system failure, database\
+            \ connectivity issues, or external service integration problems."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "500"
+                statusMessage: "Internal server error. Unexpected system failure,\
+                  \ database connectivity issues, or external service integration\
+                  \ problems."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "502":
+          description: Bad gateway. The server acting as a gateway received an invalid
+            response from an upstream server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "502"
+                statusMessage: Bad gateway. The server acting as a gateway received
+                  an invalid response from an upstream server.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "503":
+          description: Service unavailable. The server is temporarily unable to handle
+            the request due to maintenance or overload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "503"
+                statusMessage: Service unavailable. The server is temporarily unable
+                  to handle the request due to maintenance or overload.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+      deprecated: false
+  /customers/{senderMsisdn}/threshold:
+    get:
+      tags:
+      - CustomerTransfer
+      summary: Checks the airtime transfer limits
+      description: "Checks the airtime transfer limits of a subscriber for the current\
+        \ period, including the maximum amount allowed and remaining quota."
+      operationId: CustomerTransferService_get_checkThreshold_customerssenderMsisd
+      parameters:
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: language
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: senderMsisdn
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: targetSystem
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: transactionId
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: x-country-code
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: HTTP 200 indicating the request succeeded; the response body
+            follows the documented schema for this operation and includes correlation
+            identifiers where applicable for traceability across MTN MADAPI customer
+            transfer flows.
+          content:
+            application/json:
+              schema:
+                title: ThresholdResponse
+                type: object
+                properties:
+                  responseCode:
+                    type: string
+                  responseMessage:
+                    type: string
+                  success:
+                    type: boolean
+                  data:
+                    type: string
+        "400":
+          description: "Bad request. Invalid request parameters, missing required\
+            \ fields, or validation errors."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "400"
+                statusMessage: "Bad request. Invalid request parameters, missing required\
+                  \ fields, or validation errors."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "401":
+          description: "Unauthorized. Invalid or missing authorization credentials,\
+            \ insufficient permissions, or authentication failure."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "401"
+                statusMessage: "Unauthorized. Invalid or missing authorization credentials,\
+                  \ insufficient permissions, or authentication failure."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "403":
+          description: Forbidden. Access denied. The request is valid but the server
+            refuses to perform it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "403"
+                statusMessage: Forbidden. Access denied. The request is valid but
+                  the server refuses to perform it.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "404":
+          description: Not found. The requested resource was not found or does not
+            exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "404"
+                statusMessage: Not found. The requested resource was not found or
+                  does not exist.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "500":
+          description: "Internal server error. Unexpected system failure, database\
+            \ connectivity issues, or external service integration problems."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "500"
+                statusMessage: "Internal server error. Unexpected system failure,\
+                  \ database connectivity issues, or external service integration\
+                  \ problems."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "502":
+          description: Bad gateway. The server acting as a gateway received an invalid
+            response from an upstream server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "502"
+                statusMessage: Bad gateway. The server acting as a gateway received
+                  an invalid response from an upstream server.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "503":
+          description: Service unavailable. The server is temporarily unable to handle
+            the request due to maintenance or overload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "503"
+                statusMessage: Service unavailable. The server is temporarily unable
+                  to handle the request due to maintenance or overload.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+      deprecated: false
+  /notification:
+    post:
+      tags:
+      - CustomerTransfer
+      summary: A user consent response object
+      description: The users consent information is posted here as a callback notification
+        once the consent action has been completed.
+      operationId: CustomerTransferService_post_handleConsentNotification_notification
+      parameters:
+      - name: transactionId
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: x-country-code
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: x-origin-channelid
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              title: ConsentNotificationResponse
+              type: object
+              properties:
+                statusCode:
+                  type: string
+                msisdn:
+                  type: string
+                userResponse:
+                  type: string
+                customData:
+                  type: array
+                  items:
+                    type: string
+                partnerName:
+                  type: string
+                sequenceNo:
+                  type: string
+                transactionId:
+                  type: string
+        required: true
+      responses:
+        "201":
+          description: Created
+        "200":
+          description: Success
+        "400":
+          description: "Bad request. Invalid request parameters, missing required\
+            \ fields, or validation errors."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "400"
+                statusMessage: "Bad request. Invalid request parameters, missing required\
+                  \ fields, or validation errors."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "401":
+          description: "Unauthorized. Invalid or missing authorization credentials,\
+            \ insufficient permissions, or authentication failure."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "401"
+                statusMessage: "Unauthorized. Invalid or missing authorization credentials,\
+                  \ insufficient permissions, or authentication failure."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "403":
+          description: Forbidden. Access denied. The request is valid but the server
+            refuses to perform it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "403"
+                statusMessage: Forbidden. Access denied. The request is valid but
+                  the server refuses to perform it.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "404":
+          description: Not found. The requested resource was not found or does not
+            exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "404"
+                statusMessage: Not found. The requested resource was not found or
+                  does not exist.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "500":
+          description: "Internal server error. Unexpected system failure, database\
+            \ connectivity issues, or external service integration problems."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "500"
+                statusMessage: "Internal server error. Unexpected system failure,\
+                  \ database connectivity issues, or external service integration\
+                  \ problems."
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "502":
+          description: Bad gateway. The server acting as a gateway received an invalid
+            response from an upstream server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "502"
+                statusMessage: Bad gateway. The server acting as a gateway received
+                  an invalid response from an upstream server.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+        "503":
+          description: Service unavailable. The server is temporarily unable to handle
+            the request due to maintenance or overload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+              example:
+                statusCode: "503"
+                statusMessage: Service unavailable. The server is temporarily unable
+                  to handle the request due to maintenance or overload.
+                supportMessage: API_ERROR
+                transactionId: "1234567890"
+                sequenceNo: "20250115120000001"
+                timestamp: 2025-01-15T12:00:00Z
+      deprecated: false
+components:
+  schemas:
+    com_mtn_aggregator_models_response_AccountBalance:
+      title: AccountBalance
+      type: object
+      properties:
+        amount:
+          title: Amount
+          type: object
+          properties:
+            value:
+              type: string
+            currencyCode:
+              type: string
+        balanceType:
+          type: string
+    com_mtn_aggregator_models_request_transfer_CustomerTransferRequest:
+      title: CustomerTransferRequest
+      required:
+      - receiverMsisdn
+      - targetSystem
+      - type
+      type: object
+      properties:
+        receiverMsisdn:
+          type: string
+        productCode:
+          type: string
+        productId:
+          type: integer
+          format: int32
+        type:
+          type: string
+        agentId:
+          type: string
+        transferAmount:
+          type: string
+        callbackUrl:
+          type: string
+        pin:
+          type: string
+        additionalInformation:
+          type: array
+          items:
+            title: AdditionalInformation
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+        targetSystem:
+          type: string
+        paysrc:
+          type: string
+        srcAccountType:
+          type: integer
+          format: int32
+        dstAccountType:
+          type: integer
+          format: int32
+    com_mtn_aggregator_models_response_Amount:
+      title: Amount
+      type: object
+      properties:
+        value:
+          type: string
+        currencyCode:
+          type: string
+    com_mtn_aggregator_models_response_acs_ThresholdResponse:
+      title: ThresholdResponse
+      type: object
+      properties:
+        responseCode:
+          type: string
+        responseMessage:
+          type: string
+        success:
+          type: boolean
+        data:
+          type: string
+    com_mtn_aggregator_models_response_consent_ConsentNotificationResponse:
+      title: ConsentNotificationResponse
+      type: object
+      properties:
+        statusCode:
+          type: string
+        msisdn:
+          type: string
+        userResponse:
+          type: string
+        customData:
+          type: array
+          items:
+            type: string
+        partnerName:
+          type: string
+        sequenceNo:
+          type: string
+        transactionId:
+          type: string
+    com_mtn_aggregator_models_response_data_CustomerTransferResponseData:
+      title: CustomerTransferResponseData
+      type: object
+      properties:
+        description:
+          type: string
+        valueCharged:
+          type: integer
+          format: int64
+        unit:
+          type: string
+        productName:
+          type: string
+        productId:
+          type: string
+        productType:
+          type: string
+        productCode:
+          type: string
+        agentId:
+          type: string
+        notification:
+          type: string
+        localTransactionId:
+          type: string
+        transactionState:
+          type: string
+        customerId:
+          type: string
+        receiverMsisdn:
+          type: string
+        accountBalances:
+          type: array
+          items:
+            title: AccountBalance
+            type: object
+            properties:
+              amount:
+                title: Amount
+                type: object
+                properties:
+                  value:
+                    type: string
+                  currencyCode:
+                    type: string
+              balanceType:
+                type: string
+    com_mtn_aggregator_models_request_transfer_AdditionalInformation:
+      title: AdditionalInformation
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+    APIError:
+      title: APIError
+      required:
+      - statusCode
+      - statusMessage
+      type: object
+      properties:
+        statusCode:
+          type: string
+          description: Error status code
+        statusMessage:
+          type: string
+          description: Human-readable error message
+        supportMessage:
+          type: string
+          description: Technical support message or error code for troubleshooting
+        transactionId:
+          type: string
+          description: Transaction identifier for tracking and correlation
+        sequenceNo:
+          type: string
+          description: Sequence number for request tracking
+        timestamp:
+          type: string
+          description: Error timestamp in ISO 8601 format
+          format: date-time
+        path:
+          type: string
+          description: API endpoint path where the error occurred
+        method:
+          type: string
+          description: HTTP method of the request that caused the error
+        downstreamStatusCode:
+          type: string
+          description: Downstream service error code if applicable
+      description: Generic MADAPI error response structure
+    com_mtn_aggregator_models_response_CustomerTransferResponse:
+      title: CustomerTransferResponse
+      type: object
+      properties:
+        statusCode:
+          type: string
+        statusMessage:
+          type: string
+        supportMessage:
+          type: string
+        transactionId:
+          type: string
+        sequenceNo:
+          type: string
+        data:
+          title: CustomerTransferResponseData
+          type: object
+          properties:
+            description:
+              type: string
+            valueCharged:
+              type: integer
+              format: int64
+            unit:
+              type: string
+            productName:
+              type: string
+            productId:
+              type: string
+            productType:
+              type: string
+            productCode:
+              type: string
+            agentId:
+              type: string
+            notification:
+              type: string
+            localTransactionId:
+              type: string
+            transactionState:
+              type: string
+            customerId:
+              type: string
+            receiverMsisdn:
+              type: string
+            accountBalances:
+              type: array
+              items:
+                title: AccountBalance
+                type: object
+                properties:
+                  amount:
+                    title: Amount
+                    type: object
+                    properties:
+                      value:
+                        type: string
+                      currencyCode:
+                        type: string
+                  balanceType:
+                    type: string
+        downstreamStatusCode:
+          type: integer
+          format: int32
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://api.mtn.com/v1/oauth/access_token
+          scopes: {}
+    Bearer:
+      type: http
+      description: Bearer token received from OAuth2.0 authentication with the MADAPI
+      scheme: bearer
+      bearerFormat: JWT
